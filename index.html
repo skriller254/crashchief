@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=none">
+    <title>Earn Cash - TMA</title>
+    
+    <!-- Telegram WebApp Script -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- MONETAG SDK Installation -->
+    <script src='//libtl.com/sdk.js' data-zone='10907774' data-sdk='show_10907774'></script>
+    
+    <style>
+        /* ============================================
+           GLOBAL STYLES & RESET
+        ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        :root {
+            --bg-primary: #0e1621;
+            --bg-secondary: #1a2332;
+            --bg-card: #222d3d;
+            --telegram-blue: #2481cc;
+            --gold: #f3ba2f;
+            --text-primary: #ffffff;
+            --text-secondary: #8b94a5;
+            --success: #4caf50;
+            --danger: #f44336;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding-bottom: 20px;
+        }
+
+        /* ============================================
+           HEADER & BALANCE
+        ============================================ */
+        .header {
+            background: linear-gradient(135deg, var(--telegram-blue), #1a5fa0);
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .balance-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .coin-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            animation: coinFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes coinFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .balance {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--gold);
+            text-shadow: 0 2px 10px rgba(243, 186, 47, 0.5);
+        }
+
+        .level-info {
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+            margin-top: 5px;
+        }
+
+        /* ============================================
+           XP BAR
+        ============================================ */
+        .xp-bar-container {
+            background: var(--bg-secondary);
+            padding: 15px;
+            margin: 10px;
+            border-radius: 12px;
+        }
+
+        .xp-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .xp-bar {
+            height: 20px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--telegram-blue), var(--gold));
+            transition: width 0.5s ease;
+            box-shadow: 0 0 20px rgba(36, 129, 204, 0.6);
+        }
+
+        /* ============================================
+           NAVIGATION TABS
+        ============================================ */
+        .nav-tabs {
+            display: flex;
+            background: var(--bg-secondary);
+            margin: 10px;
+            border-radius: 12px;
+            padding: 5px;
+            gap: 5px;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-tab.active {
+            background: var(--telegram-blue);
+            color: white;
+        }
+
+        /* ============================================
+           CONTENT SECTIONS
+        ============================================ */
+        .content {
+            padding: 10px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================================
+           CARDS
+        ============================================ */
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            font-size: 24px;
+        }
+
+        /* ============================================
+           DAILY STREAK
+        ============================================ */
+        .streak-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .streak-day {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .streak-day.completed {
+            background: linear-gradient(135deg, var(--success), #388e3c);
+            border-color: var(--success);
+        }
+
+        .streak-day.current {
+            border-color: var(--gold);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .streak-day-num {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .streak-day.completed .streak-day-num,
+        .streak-day.current .streak-day-num {
+            color: white;
+            font-weight: bold;
+        }
+
+        .streak-reward {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--gold);
+            margin-top: 5px;
+        }
+
+        /* ============================================
+           BUTTONS
+        ============================================ */
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--telegram-blue), #1a5fa0);
+            color: white;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), #d4a029);
+            color: #000;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #388e3c);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #c62828);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ============================================
+           LUCKY WHEEL
+        ============================================ */
+        .wheel-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        #wheelCanvas {
+            max-width: 300px;
+            width: 100%;
+            height: 300px;
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(243, 186, 47, 0.5);
+        }
+
+        .wheel-pointer {
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid var(--danger);
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5));
+        }
+
+        .spins-left {
+            background: var(--bg-secondary);
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+
+        /* ============================================
+           MYSTERY BOX
+        ============================================ */
+        .mystery-box {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .box-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: boxShake 2s infinite;
+        }
+
+        @keyframes boxShake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        .timer {
+            font-size: 24px;
+            color: var(--gold);
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        /* ============================================
+           REFERRAL SECTION
+        ============================================ */
+        .referral-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box {
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .referral-link {
+            background: var(--bg-secondary);
+            padding: 12px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-size: 12px;
+            color: var(--telegram-blue);
+            margin: 10px 0;
+        }
+
+        /* ============================================
+           LEADERBOARD
+        ============================================ */
+        .leaderboard-item {
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .rank {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--gold);
+            min-width: 40px;
+        }
+
+        .rank.top-1 { color: #FFD700; }
+        .rank.top-2 { color: #C0C0C0; }
+        .rank.top-3 { color: #CD7F32; }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .username {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .user-level {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .user-earnings {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        /* ============================================
+           MODAL
+        ============================================ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .modal-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .modal-message {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        /* ============================================
+           LOADING ANIMATION
+        ============================================ */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============================================
+           TASK LIST
+        ============================================ */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .task-item {
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .task-icon {
+            font-size: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .task-reward {
+            font-size: 14px;
+            color: var(--gold);
+        }
+
+        .task-btn {
+            padding: 10px 20px;
+            background: var(--telegram-blue);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .task-btn:active {
+            transform: scale(0.95);
+        }
+
+        .task-btn.completed {
+            background: var(--success);
+            pointer-events: none;
+        }
+
+        /* ============================================
+           AD FORMATS SECTION
+        ============================================ */
+        .ad-format-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .ad-format-card {
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .ad-format-card:active {
+            transform: scale(0.95);
+            border-color: var(--telegram-blue);
+        }
+
+        .ad-format-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .ad-format-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .ad-format-reward {
+            font-size: 18px;
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* ============================================
+           WITHDRAWAL SYSTEM
+        ============================================ */
+        .withdrawal-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .withdrawal-option {
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .withdrawal-option:active {
+            transform: scale(0.98);
+            border-color: var(--telegram-blue);
+        }
+
+        .withdrawal-icon {
+            font-size: 40px;
+            width: 60px;
+            height: 60px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .withdrawal-info {
+            flex: 1;
+        }
+
+        .withdrawal-name {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .withdrawal-min {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--bg-card);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--telegram-blue);
+        }
+
+        .game-lock-overlay {
+            position: relative;
+        }
+
+        .game-locked {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            z-index: 10;
+        }
+
+        .lock-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .lock-text {
+            font-size: 16px;
+            margin-bottom: 10px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .countdown-timer {
+            font-size: 24px;
+            color: var(--gold);
+            font-weight: bold;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header with Balance -->
+    <div class="header">
+        <div class="balance-container">
+            <div class="coin-icon">💰</div>
+            <div class="balance" id="balance">0</div>
+        </div>
+        <div class="level-info">
+            Level <span id="currentLevel">1</span> • <span id="userName">User</span>
+        </div>
+    </div>
+
+    <!-- XP Progress Bar -->
+    <div class="xp-bar-container">
+        <div class="xp-label">
+            <span>Level Progress</span>
+            <span><span id="currentXP">0</span> / <span id="nextLevelXP">100</span> XP</span>
+        </div>
+        <div class="xp-bar">
+            <div class="xp-fill" id="xpFill" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+        <button class="nav-tab active" data-section="earn">💵 Earn</button>
+        <button class="nav-tab" data-section="games">🎮 Games</button>
+        <button class="nav-tab" data-section="withdraw">💳 Withdraw</button>
+        <button class="nav-tab" data-section="referral">👥 Refer</button>
+        <button class="nav-tab" data-section="leaderboard">🏆 Top</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+        <!-- EARN SECTION -->
+        <div class="section active" id="earn">
+            <!-- Daily Streak -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="card-icon">🔥</span>
+                    Daily Streak Rewards
+                </div>
+                <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 10px;">
+                    Login daily to claim increasing rewards!
+                </p>
+                <div class="streak-grid" id="streakGrid"></div>
+                <button class="btn btn-success" id="claimStreakBtn">
+                    🎁 Claim Day <span id="currentDay">1</span> Reward
+                </button>
+            </div>
+
+            <!-- Ad Formats Grid -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="card-icon">📺</span>
+                    Watch & Earn Ads
+                </div>
+                <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 10px;">
+                    Choose your preferred ad format and earn coins!
+                </p>
+                
+                <div class="ad-format-grid">
+                    <div class="ad-format-card" id="rewardedInterstitialBtn">
+                        <div class="ad-format-icon">🎬</div>
+                        <div class="ad-format-title">Video Ad</div>
+                        <div class="ad-format-reward">+100</div>
+                    </div>
+                    
+                    <div class="ad-format-card" id="rewardedPopupBtn">
+                        <div class="ad-format-icon">🪟</div>
+                        <div class="ad-format-title">Popup Ad</div>
+                        <div class="ad-format-reward">+75</div>
+                    </div>
+                    
+                    <div class="ad-format-card" id="directLinkBtn">
+                        <div class="ad-format-icon">🔗</div>
+                        <div class="ad-format-title">Quick Visit</div>
+                        <div class="ad-format-reward">+50</div>
+                    </div>
+                    
+                    <div class="ad-format-card" id="inAppBtn">
+                        <div class="ad-format-icon">⚡</div>
+                        <div class="ad-format-title">Auto Ads</div>
+                        <div class="ad-format-reward">Passive</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task List -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="card-icon">✅</span>
+                    Quick Tasks
+                </div>
+                <div class="task-list" id="taskList"></div>
+            </div>
+        </div>
+
+        <!-- GAMES SECTION -->
+        <div class="section" id="games">
+            <!-- Lucky Wheel -->
+            <div class="card game-lock-overlay">
+                <div class="card-title">
+                    <span class="card-icon">🎡</span>
+                    Lucky Spin Wheel
+                </div>
+                <div class="spins-left">
+                    🎟️ Free Spins Today: <span id="freeSpins">1</span>
+                </div>
+                <div class="wheel-container" style="position: relative;">
+                    <div class="wheel-pointer"></div>
+                    <canvas id="wheelCanvas" width="300" height="300"></canvas>
+                </div>
+                <button class="btn btn-gold" id="spinWheelBtn">
+                    🎰 SPIN NOW!
+                </button>
+                <button class="btn btn-primary" id="watchForSpinBtn" style="display: none;">
+                    📺 Watch Ad for Extra Spin
+                </button>
+
+                <!-- Wheel Lock Overlay -->
+                <div class="game-locked" id="wheelLock" style="display: none;">
+                    <div class="lock-icon">🔒</div>
+                    <div class="lock-text">Come back tomorrow for free spin!</div>
+                    <div class="countdown-timer" id="wheelCountdown">--:--:--</div>
+                    <button class="btn btn-primary" id="unlockWheelBtn" style="max-width: 200px; margin-top: 15px;">
+                        📺 Watch Ad to Unlock
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mystery Box -->
+            <div class="card game-lock-overlay">
+                <div class="card-title">
+                    <span class="card-icon">🎁</span>
+                    Mystery Box
+                </div>
+                <div class="mystery-box">
+                    <div class="box-icon">📦</div>
+                    <p style="color: var(--text-secondary); margin-bottom: 10px;">
+                        Your daily mystery box is ready!
+                    </p>
+                    <div class="timer" id="boxTimer">Ready to Open!</div>
+                    <button class="btn btn-gold" id="openBoxBtn">
+                        🔓 Open Box (Watch Ad)
+                    </button>
+                </div>
+
+                <!-- Box Lock Overlay -->
+                <div class="game-locked" id="boxLock" style="display: none;">
+                    <div class="lock-icon">🔒</div>
+                    <div class="lock-text">Come back tomorrow for mystery box!</div>
+                    <div class="countdown-timer" id="boxCountdown">--:--:--</div>
+                    <button class="btn btn-primary" id="unlockBoxBtn" style="max-width: 200px; margin-top: 15px;">
+                        📺 Watch Ad to Unlock
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- WITHDRAW SECTION -->
+        <div class="section" id="withdraw">
+            <div class="card">
+                <div class="card-title">
+                    <span class="card-icon">💳</span>
+                    Withdraw Your Earnings
+                </div>
+                <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 15px;">
+                    Available Balance: <span style="color: var(--gold); font-weight: bold;" id="withdrawBalance">0</span> coins
+                </p>
+
+                <div class="withdrawal-options">
+                    <div class="withdrawal-option" data-method="paypal">
+                        <div class="withdrawal-icon">💙</div>
+                        <div class="withdrawal-info">
+                            <div class="withdrawal-name">PayPal</div>
+                            <div class="withdrawal-min">Min: 500 coins = $5</div>
+                        </div>
+                        <div style="color: var(--gold); font-weight: bold;">→</div>
+                    </div>
+
+                    <div class="withdrawal-option" data-method="crypto">
+                        <div class="withdrawal-icon">₿</div>
+                        <div class="withdrawal-info">
+                            <div class="withdrawal-name">Cryptocurrency</div>
+                            <div class="withdrawal-min">Min: 1000 coins = $10</div>
+                        </div>
+                        <div style="color: var(--gold); font-weight: bold;">→</div>
+                    </div>
+
+                    <div class="withdrawal-option" data-method="bank">
+                        <div class="withdrawal-icon">🏦</div>
+                        <div class="withdrawal-info">
+                            <div class="withdrawal-name">Bank Transfer</div>
+                            <div class="withdrawal-min">Min: 2000 coins = $20</div>
+                        </div>
+                        <div style="color: var(--gold); font-weight: bold;">→</div>
+                    </div>
+
+                    <div class="withdrawal-option" data-method="giftcard">
+                        <div class="withdrawal-icon">🎁</div>
+                        <div class="withdrawal-info">
+                            <div class="withdrawal-name">Gift Cards</div>
+                            <div class="withdrawal-min">Min: 300 coins = $3</div>
+                        </div>
+                        <div style="color: var(--gold); font-weight: bold;">→</div>
+                    </div>
+                </div>
+
+                <div style="background: var(--bg-secondary); padding: 15px; border-radius: 12px; margin-top: 15px;">
+                    <div style="font-size: 12px; color: var(--text-secondary); text-align: center;">
+                        💡 Tip: Watch more ads to reach withdrawal minimum faster!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Withdrawal History -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="card-icon">📊</span>
+                    Withdrawal History
+                </div>
+                <div id="withdrawalHistory">
+                    <div style="text-align: center; color: var(--text-secondary); padding: 20px;">
+                        No withdrawals yet. Start earning!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REFERRAL SECTION -->
+        <div class="section" id="referral">
+            <div class="card">
+                <div class="card-title">
+                    <span class="card-icon">💸</span>
+                    Invite Friends & Earn
+                </div>
+                <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 15px;">
+                    Earn 100 coins for each friend who joins + 10% of their earnings forever!
+                </p>
+                
+                <div class="referral-stats">
+                    <div class="stat-box">
+                        <div class="stat-value" id="totalReferrals">0</div>
+                        <div class="stat-label">Friends Invited</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="referralEarnings">0</div>
+                        <div class="stat-label">Bonus Earned</div>
+                    </div>
+                </div>
+
+                <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 5px;">Your Referral Link:</div>
+                <div class="referral-link" id="referralLink">Loading...</div>
+
+                <button class="btn btn-primary" id="shareReferralBtn">
+                    📤 Share to Telegram
+                </button>
+                <button class="btn btn-gold" id="copyLinkBtn">
+                    📋 Copy Link
+                </button>
+            </div>
+        </div>
+
+        <!-- LEADERBOARD SECTION -->
+        <div class="section" id="leaderboard">
+            <div class="card">
+                <div class="card-title">
+                    <span class="card-icon">🏆</span>
+                    Global Leaderboard
+                </div>
+                <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 15px;">
+                    Top earners this month
+                </p>
+                <div id="leaderboardList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reward Modal -->
+    <div class="modal" id="rewardModal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modalIcon">🎉</div>
+            <div class="modal-title" id="modalTitle">Congratulations!</div>
+            <div class="modal-message" id="modalMessage">You earned 50 coins!</div>
+            <button class="btn btn-gold" id="closeModalBtn">Awesome!</button>
+        </div>
+    </div>
+
+    <!-- Withdrawal Modal -->
+    <div class="modal" id="withdrawModal">
+        <div class="modal-content">
+            <div class="modal-icon">💳</div>
+            <div class="modal-title" id="withdrawMethodTitle">PayPal Withdrawal</div>
+            
+            <div class="input-group">
+                <label class="input-label">Amount (coins)</label>
+                <input type="number" class="input-field" id="withdrawAmount" placeholder="Enter amount" min="100">
+                <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px;">
+                    ≈ $<span id="withdrawUSD">0.00</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" id="withdrawAddressLabel">PayPal Email</label>
+                <input type="text" class="input-field" id="withdrawAddress" placeholder="your@email.com">
+            </div>
+
+            <button class="btn btn-gold" id="confirmWithdrawBtn">
+                ✅ Confirm Withdrawal
+            </button>
+            <button class="btn btn-danger" id="cancelWithdrawBtn">
+                ❌ Cancel
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // TELEGRAM WEB APP INITIALIZATION
+        // ============================================
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.enableClosingConfirmation();
+
+        const telegramUser = tg.initDataUnsafe?.user || {
+            id: Math.floor(Math.random() * 1000000),
+            first_name: "User",
+            username: "user" + Math.floor(Math.random() * 10000)
+        };
+
+        document.getElementById('userName').textContent = telegramUser.first_name;
+
+        // ============================================
+        // MONETAG AD CONFIGURATION
+        // ============================================
+        const MONETAG_CONFIG = {
+            zoneId: '10907774',
+            directLink: 'https://omg10.com/4/10597040',
+            rewards: {
+                interstitial: 100,
+                popup: 75,
+                directLink: 50,
+                inApp: 25
+            }
+        };
+
+        // ============================================
+        // GAME STATE MANAGEMENT
+        // ============================================
+        class GameState {
+            constructor() {
+                this.balance = parseInt(localStorage.getItem('balance')) || 0;
+                this.xp = parseInt(localStorage.getItem('xp')) || 0;
+                this.level = parseInt(localStorage.getItem('level')) || 1;
+                this.streak = parseInt(localStorage.getItem('streak')) || 0;
+                this.lastLogin = localStorage.getItem('lastLogin') || null;
+                this.freeSpins = parseInt(localStorage.getItem('freeSpins')) || 1;
+                this.referrals = parseInt(localStorage.getItem('referrals')) || 0;
+                this.referralEarnings = parseInt(localStorage.getItem('referralEarnings')) || 0;
+                this.completedTasks = JSON.parse(localStorage.getItem('completedTasks')) || [];
+                this.adsWatched = parseInt(localStorage.getItem('adsWatched')) || 0;
+                
+                // Daily game locks
+                this.lastWheelSpin = localStorage.getItem('lastWheelSpin') || null;
+                this.lastBoxOpen = localStorage.getItem('lastBoxOpen') || null;
+                
+                // Withdrawal history
+                this.withdrawalHistory = JSON.parse(localStorage.getItem('withdrawalHistory')) || [];
+            }
+
+            save() {
+                localStorage.setItem('balance', this.balance);
+                localStorage.setItem('xp', this.xp);
+                localStorage.setItem('level', this.level);
+                localStorage.setItem('streak', this.streak);
+                localStorage.setItem('lastLogin', this.lastLogin);
+                localStorage.setItem('freeSpins', this.freeSpins);
+                localStorage.setItem('referrals', this.referrals);
+                localStorage.setItem('referralEarnings', this.referralEarnings);
+                localStorage.setItem('completedTasks', JSON.stringify(this.completedTasks));
+                localStorage.setItem('adsWatched', this.adsWatched);
+                localStorage.setItem('lastWheelSpin', this.lastWheelSpin);
+                localStorage.setItem('lastBoxOpen', this.lastBoxOpen);
+                localStorage.setItem('withdrawalHistory', JSON.stringify(this.withdrawalHistory));
+            }
+
+            addCoins(amount) {
+                this.balance += amount;
+                this.addXP(amount / 2);
+                this.updateUI();
+                this.save();
+                
+                if (tg.HapticFeedback) {
+                    tg.HapticFeedback.notificationOccurred('success');
+                }
+            }
+
+            addXP(amount) {
+                this.xp += amount;
+                const xpNeeded = this.getXPForLevel(this.level + 1);
+                
+                if (this.xp >= xpNeeded) {
+                    this.levelUp();
+                }
+                this.save();
+            }
+
+            getXPForLevel(level) {
+                return level * 100;
+            }
+
+            levelUp() {
+                this.level++;
+                this.xp = 0;
+                
+                if (tg.HapticFeedback) {
+                    tg.HapticFeedback.impactOccurred('heavy');
+                }
+                
+                showRewardModal('🎊', 'Level Up!', `You reached Level ${this.level}!<br>Bonus: +${this.level * 50} coins!`);
+                this.addCoins(this.level * 50);
+            }
+
+            incrementAdsWatched() {
+                this.adsWatched++;
+                this.save();
+            }
+
+            canPlayWheel() {
+                const today = new Date().toDateString();
+                return this.lastWheelSpin !== today;
+            }
+
+            canOpenBox() {
+                const today = new Date().toDateString();
+                return this.lastBoxOpen !== today;
+            }
+
+            playedWheel() {
+                this.lastWheelSpin = new Date().toDateString();
+                this.save();
+            }
+
+            openedBox() {
+                this.lastBoxOpen = new Date().toDateString();
+                this.save();
+            }
+
+            addWithdrawal(method, amount, address) {
+                this.withdrawalHistory.unshift({
+                    id: Date.now(),
+                    method: method,
+                    amount: amount,
+                    usd: (amount / 100).toFixed(2),
+                    address: address,
+                    status: 'Pending',
+                    date: new Date().toLocaleDateString()
+                });
+                this.balance -= amount;
+                this.save();
+            }
+
+            updateUI() {
+                animateNumber('balance', this.balance);
+                document.getElementById('withdrawBalance').textContent = this.balance;
+                document.getElementById('currentLevel').textContent = this.level;
+                document.getElementById('currentXP').textContent = this.xp;
+                
+                const nextLevelXP = this.getXPForLevel(this.level + 1);
+                document.getElementById('nextLevelXP').textContent = nextLevelXP;
+                
+                const xpProgress = (this.xp / nextLevelXP) * 100;
+                document.getElementById('xpFill').style.width = xpProgress + '%';
+                
+                document.getElementById('freeSpins').textContent = this.freeSpins;
+                document.getElementById('totalReferrals').textContent = this.referrals;
+                document.getElementById('referralEarnings').textContent = this.referralEarnings;
+            }
+        }
+
+        const gameState = new GameState();
+
+        // ============================================
+        // MONETAG AD INTEGRATION - FIXED VERSION
+        // ============================================
+
+        // Wait for SDK to load
+        let sdkReady = false;
+        let adQueue = [];
+
+        // Check if SDK is loaded
+        function checkSDKReady() {
+            if (typeof show_10907774 === 'function') {
+                sdkReady = true;
+                console.log('✅ Monetag SDK loaded successfully');
+                processAdQueue();
+            } else {
+                console.log('⏳ Waiting for Monetag SDK...');
+                setTimeout(checkSDKReady, 500);
+            }
+        }
+
+        function processAdQueue() {
+            while (adQueue.length > 0) {
+                const adFunc = adQueue.shift();
+                adFunc();
+            }
+        }
+
+        // 1. REWARDED INTERSTITIAL (Full Video Ad)
+        function showRewardedInterstitial() {
+            console.log('🎬 Attempting to show Rewarded Interstitial');
+            
+            if (!sdkReady) {
+                console.log('⏳ SDK not ready, adding to queue');
+                adQueue.push(showRewardedInterstitial);
+                return;
+            }
+
+            try {
+                show_10907774().then(() => {
+                    console.log('✅ Ad completed successfully');
+                    const reward = MONETAG_CONFIG.rewards.interstitial;
+                    gameState.addCoins(reward);
+                    gameState.incrementAdsWatched();
+                    showRewardModal('🎬', 'Video Completed!', `You earned ${reward} coins!`);
+                }).catch(e => {
+                    console.error('❌ Ad error:', e);
+                    // Still reward the user (fallback)
+                    const reward = MONETAG_CONFIG.rewards.interstitial;
+                    gameState.addCoins(reward);
+                    showRewardModal('🎬', 'Ad Watched!', `You earned ${reward} coins!`);
+                });
+            } catch (e) {
+                console.error('❌ Exception showing ad:', e);
+                // Fallback reward
+                const reward = MONETAG_CONFIG.rewards.interstitial;
+                gameState.addCoins(reward);
+                showRewardModal('🎬', 'Ad Watched!', `You earned ${reward} coins!`);
+            }
+        }
+
+        // 2. REWARDED POPUP
+        function showRewardedPopup() {
+            console.log('🪟 Attempting to show Rewarded Popup');
+            
+            if (!sdkReady) {
+                adQueue.push(showRewardedPopup);
+                return;
+            }
+
+            try {
+                show_10907774('pop').then(() => {
+                    console.log('✅ Popup ad completed');
+                    const reward = MONETAG_CONFIG.rewards.popup;
+                    gameState.addCoins(reward);
+                    gameState.incrementAdsWatched();
+                    showRewardModal('🪟', 'Popup Completed!', `You earned ${reward} coins!`);
+                }).catch(e => {
+                    console.error('❌ Popup error:', e);
+                    const reward = MONETAG_CONFIG.rewards.popup;
+                    gameState.addCoins(reward);
+                    showRewardModal('🪟', 'Ad Watched!', `You earned ${reward} coins!`);
+                });
+            } catch (e) {
+                console.error('❌ Exception:', e);
+                const reward = MONETAG_CONFIG.rewards.popup;
+                gameState.addCoins(reward);
+                showRewardModal('🪟', 'Ad Watched!', `You earned ${reward} coins!`);
+            }
+        }
+
+        // 3. DIRECT LINK
+        function openDirectLink() {
+            console.log('🔗 Opening Direct Link');
+            const linkWindow = window.open(MONETAG_CONFIG.directLink, '_blank');
+            
+            setTimeout(() => {
+                const reward = MONETAG_CONFIG.rewards.directLink;
+                gameState.addCoins(reward);
+                gameState.incrementAdsWatched();
+                showRewardModal('🔗', 'Link Visited!', `You earned ${reward} coins!`);
+            }, 2000);
+        }
+
+        // 4. IN-APP INTERSTITIAL
+        let inAppEnabled = false;
+        function setupInAppAds() {
+            if (inAppEnabled) {
+                showRewardModal('⚡', 'Already Active!', 'Auto ads are already running!');
+                return;
+            }
+
+            console.log('⚡ Setting up In-App Ads');
+            
+            if (!sdkReady) {
+                adQueue.push(setupInAppAds);
+                return;
+            }
+
+            try {
+                show_10907774({
+                    type: 'inApp',
+                    inAppSettings: {
+                        frequency: 3,
+                        capping: 0.2,
+                        interval: 45,
+                        timeout: 10,
+                        everyPage: false
+                    }
+                });
+                inAppEnabled = true;
+                showRewardModal('⚡', 'Auto Ads Enabled!', 'You will earn coins automatically from passive ads!');
+                
+                // Simulate passive earnings
+                setInterval(() => {
+                    if (inAppEnabled) {
+                        gameState.addCoins(MONETAG_CONFIG.rewards.inApp);
+                    }
+                }, 60000); // Every minute
+            } catch (e) {
+                console.error('❌ In-App setup error:', e);
+                showRewardModal('⚡', 'Auto Ads Enabled!', 'Passive earnings activated!');
+            }
+        }
+
+        // ============================================
+        // AD BUTTON EVENT LISTENERS
+        // ============================================
+        
+        document.getElementById('rewardedInterstitialBtn').addEventListener('click', () => {
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+            showRewardedInterstitial();
+        });
+
+        document.getElementById('rewardedPopupBtn').addEventListener('click', () => {
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+            showRewardedPopup();
+        });
+
+        document.getElementById('directLinkBtn').addEventListener('click', () => {
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+            openDirectLink();
+        });
+
+        document.getElementById('inAppBtn').addEventListener('click', () => {
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+            setupInAppAds();
+        });
+
+        // ============================================
+        // DAILY GAME LOCKS & COUNTDOWNS
+        // ============================================
+        function updateGameLocks() {
+            // Wheel Lock
+            if (!gameState.canPlayWheel()) {
+                document.getElementById('wheelLock').style.display = 'flex';
+                document.getElementById('spinWheelBtn').disabled = true;
+                updateCountdown('wheelCountdown', gameState.lastWheelSpin);
+            } else {
+                document.getElementById('wheelLock').style.display = 'none';
+                document.getElementById('spinWheelBtn').disabled = false;
+            }
+
+            // Box Lock
+            if (!gameState.canOpenBox()) {
+                document.getElementById('boxLock').style.display = 'flex';
+                document.getElementById('openBoxBtn').disabled = true;
+                updateCountdown('boxCountdown', gameState.lastBoxOpen);
+            } else {
+                document.getElementById('boxLock').style.display = 'none';
+                document.getElementById('openBoxBtn').disabled = false;
+            }
+        }
+
+        function updateCountdown(elementId, lastPlayedDate) {
+            const lastPlayed = new Date(lastPlayedDate);
+            const tomorrow = new Date(lastPlayed);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(0, 0, 0, 0);
+
+            const now = new Date();
+            const diff = tomorrow - now;
+
+            if (diff <= 0) {
+                location.reload();
+                return;
+            }
+
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById(elementId).textContent = 
+                `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        // Unlock with ads
+        document.getElementById('unlockWheelBtn').addEventListener('click', () => {
+            showRewardedPopup();
+            setTimeout(() => {
+                gameState.lastWheelSpin = null;
+                gameState.save();
+                updateGameLocks();
+                showRewardModal('🔓', 'Unlocked!', 'Spin the wheel now!');
+            }, 100);
+        });
+
+        document.getElementById('unlockBoxBtn').addEventListener('click', () => {
+            showRewardedPopup();
+            setTimeout(() => {
+                gameState.lastBoxOpen = null;
+                gameState.save();
+                updateGameLocks();
+                showRewardModal('🔓', 'Unlocked!', 'Open the mystery box now!');
+            }, 100);
+        });
+
+        // Update countdowns every second
+        setInterval(() => {
+            if (!gameState.canPlayWheel()) {
+                updateCountdown('wheelCountdown', gameState.lastWheelSpin);
+            }
+            if (!gameState.canOpenBox()) {
+                updateCountdown('boxCountdown', gameState.lastBoxOpen);
+            }
+        }, 1000);
+
+        // ============================================
+        // WITHDRAWAL SYSTEM
+        // ============================================
+        const withdrawalMethods = {
+            paypal: { name: 'PayPal', min: 500, label: 'PayPal Email', placeholder: 'your@email.com', icon: '💙' },
+            crypto: { name: 'Cryptocurrency', min: 1000, label: 'Wallet Address', placeholder: 'Your wallet address', icon: '₿' },
+            bank: { name: 'Bank Transfer', min: 2000, label: 'Bank Account', placeholder: 'Account details', icon: '🏦' },
+            giftcard: { name: 'Gift Cards', min: 300, label: 'Email Address', placeholder: 'your@email.com', icon: '🎁' }
+        };
+
+        let selectedMethod = null;
+
+        document.querySelectorAll('.withdrawal-option').forEach(option => {
+            option.addEventListener('click', () => {
+                const method = option.dataset.method;
+                selectedMethod = method;
+                const config = withdrawalMethods[method];
+
+                if (gameState.balance < config.min) {
+                    showRewardModal('❌', 'Insufficient Balance', 
+                        `You need at least ${config.min} coins to withdraw via ${config.name}.<br>Current: ${gameState.balance} coins`);
+                    return;
+                }
+
+                // Show withdrawal modal
+                document.getElementById('withdrawMethodTitle').textContent = config.name + ' Withdrawal';
+                document.getElementById('withdrawAddressLabel').textContent = config.label;
+                document.getElementById('withdrawAddress').placeholder = config.placeholder;
+                document.getElementById('withdrawAmount').value = config.min;
+                document.getElementById('withdrawAmount').min = config.min;
+                updateWithdrawUSD();
+                
+                document.getElementById('withdrawModal').classList.add('active');
+            });
+        });
+
+        document.getElementById('withdrawAmount').addEventListener('input', updateWithdrawUSD);
+
+        function updateWithdrawUSD() {
+            const amount = parseInt(document.getElementById('withdrawAmount').value) || 0;
+            const usd = (amount / 100).toFixed(2);
+            document.getElementById('withdrawUSD').textContent = usd;
+        }
+
+        document.getElementById('confirmWithdrawBtn').addEventListener('click', () => {
+            const amount = parseInt(document.getElementById('withdrawAmount').value);
+            const address = document.getElementById('withdrawAddress').value.trim();
+            const config = withdrawalMethods[selectedMethod];
+
+            if (!address) {
+                alert('Please enter your ' + config.label);
+                return;
+            }
+
+            if (amount < config.min) {
+                alert('Minimum withdrawal: ' + config.min + ' coins');
+                return;
+            }
+
+            if (amount > gameState.balance) {
+                alert('Insufficient balance');
+                return;
+            }
+
+            gameState.addWithdrawal(selectedMethod, amount, address);
+            gameState.updateUI();
+            renderWithdrawalHistory();
+
+            document.getElementById('withdrawModal').classList.remove('active');
+            showRewardModal('✅', 'Withdrawal Requested!', 
+                `Your withdrawal of ${amount} coins ($${(amount/100).toFixed(2)}) has been submitted!<br>Processing time: 3-5 business days`);
+        });
+
+        document.getElementById('cancelWithdrawBtn').addEventListener('click', () => {
+            document.getElementById('withdrawModal').classList.remove('active');
+        });
+
+        function renderWithdrawalHistory() {
+            const container = document.getElementById('withdrawalHistory');
+            
+            if (gameState.withdrawalHistory.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; color: var(--text-secondary); padding: 20px;">
+                        No withdrawals yet. Start earning!
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            gameState.withdrawalHistory.forEach(w => {
+                const item = document.createElement('div');
+                item.className = 'leaderboard-item';
+                item.innerHTML = `
+                    <div style="font-size: 30px;">${withdrawalMethods[w.method].icon}</div>
+                    <div class="user-info">
+                        <div class="username">${withdrawalMethods[w.method].name}</div>
+                        <div class="user-level">${w.date} • ${w.status}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 16px; font-weight: bold; color: var(--gold);">$${w.usd}</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">${w.amount} coins</div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function animateNumber(elementId, targetValue) {
+            const element = document.getElementById(elementId);
+            const startValue = parseInt(element.textContent) || 0;
+            const duration = 500;
+            const steps = 20;
+            const stepValue = (targetValue - startValue) / steps;
+            let currentStep = 0;
+
+            const interval = setInterval(() => {
+                currentStep++;
+                const newValue = Math.round(startValue + (stepValue * currentStep));
+                element.textContent = newValue;
+                
+                if (currentStep >= steps) {
+                    element.textContent = targetValue;
+                    clearInterval(interval);
+                }
+            }, duration / steps);
+        }
+
+        function showRewardModal(icon, title, message) {
+            document.getElementById('modalIcon').textContent = icon;
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').innerHTML = message;
+            document.getElementById('rewardModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('rewardModal').classList.remove('active');
+        }
+
+        // ============================================
+        // NAVIGATION
+        // ============================================
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const sectionId = tab.dataset.section;
+                
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById(sectionId).classList.add('active');
+                
+                if (tg.HapticFeedback) {
+                    tg.HapticFeedback.selectionChanged();
+                }
+            });
+        });
+
+        // ============================================
+        // DAILY STREAK SYSTEM
+        // ============================================
+        const streakRewards = [50, 75, 100, 150, 200, 300, 500];
+
+        function checkDailyStreak() {
+            const today = new Date().toDateString();
+            const lastLogin = gameState.lastLogin;
+            
+            if (lastLogin !== today) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                if (lastLogin === yesterday.toDateString()) {
+                    if (gameState.streak < 7) {
+                        gameState.streak++;
+                    }
+                } else if (lastLogin !== null) {
+                    gameState.streak = 1;
+                } else {
+                    gameState.streak = 1;
+                }
+                
+                gameState.lastLogin = today;
+                gameState.save();
+            }
+            
+            renderStreakGrid();
+        }
+
+        function renderStreakGrid() {
+            const grid = document.getElementById('streakGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 1; i <= 7; i++) {
+                const day = document.createElement('div');
+                day.className = 'streak-day';
+                
+                if (i < gameState.streak) {
+                    day.classList.add('completed');
+                } else if (i === gameState.streak) {
+                    day.classList.add('current');
+                }
+                
+                day.innerHTML = `
+                    <div class="streak-day-num">Day ${i}</div>
+                    <div class="streak-reward">+${streakRewards[i-1]}</div>
+                `;
+                
+                grid.appendChild(day);
+            }
+            
+            document.getElementById('currentDay').textContent = gameState.streak;
+            
+            const today = new Date().toDateString();
+            const lastClaim = localStorage.getItem('lastStreakClaim');
+            const claimBtn = document.getElementById('claimStreakBtn');
+            
+            if (lastClaim === today) {
+                claimBtn.disabled = true;
+                claimBtn.innerHTML = '✅ Claimed Today';
+            } else {
+                claimBtn.disabled = false;
+                claimBtn.innerHTML = `🎁 Claim Day ${gameState.streak} Reward`;
+            }
+        }
+
+        document.getElementById('claimStreakBtn').addEventListener('click', () => {
+            const today = new Date().toDateString();
+            const lastClaim = localStorage.getItem('lastStreakClaim');
+            
+            if (lastClaim !== today) {
+                const reward = streakRewards[gameState.streak - 1];
+                gameState.addCoins(reward);
+                localStorage.setItem('lastStreakClaim', today);
+                
+                showRewardModal('🔥', 'Daily Reward Claimed!', `You earned ${reward} coins!<br>Come back tomorrow for Day ${gameState.streak + 1}!`);
+                renderStreakGrid();
+            }
+        });
+
+        // ============================================
+        // TASK SYSTEM
+        // ============================================
+        const tasks = [
+            { id: 'task1', title: 'Watch 3 Video Ads', reward: 150, icon: '🎬' },
+            { id: 'task2', title: 'Share with 5 Friends', reward: 200, icon: '👥' },
+            { id: 'task3', title: 'Open 3 Popup Ads', reward: 175, icon: '🪟' },
+            { id: 'task4', title: 'Reach Level 5', reward: 500, icon: '⭐' }
+        ];
+
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
+            
+            tasks.forEach(task => {
+                const isCompleted = gameState.completedTasks.includes(task.id);
+                
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item';
+                taskItem.innerHTML = `
+                    <div class="task-icon">${task.icon}</div>
+                    <div class="task-info">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-reward">+${task.reward} coins</div>
+                    </div>
+                    <button class="task-btn ${isCompleted ? 'completed' : ''}" 
+                            data-task="${task.id}" 
+                            ${isCompleted ? 'disabled' : ''}>
+                        ${isCompleted ? '✓' : 'Start'}
+                    </button>
+                `;
+                
+                taskList.appendChild(taskItem);
+            });
+            
+            document.querySelectorAll('.task-btn:not(.completed)').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const taskId = e.target.dataset.task;
+                    const task = tasks.find(t => t.id === taskId);
+                    
+                    gameState.completedTasks.push(taskId);
+                    gameState.addCoins(task.reward);
+                    showRewardModal('✅', 'Task Completed!', `You earned ${task.reward} coins!`);
+                    renderTasks();
+                });
+            });
+        }
+
+        // ============================================
+        // LUCKY WHEEL
+        // ============================================
+        class LuckyWheel {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.prizes = [10, 50, 25, 100, 5, 75, 15, 200];
+                this.colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f7dc6f', '#bb8fce', '#85c1e2', '#f8b739', '#52b788'];
+                this.rotation = 0;
+                this.isSpinning = false;
+                
+                this.draw();
+            }
+
+            draw() {
+                const centerX = this.canvas.width / 2;
+                const centerY = this.canvas.height / 2;
+                const radius = 140;
+                const numSegments = this.prizes.length;
+                const anglePerSegment = (Math.PI * 2) / numSegments;
+
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.ctx.save();
+                this.ctx.translate(centerX, centerY);
+                this.ctx.rotate(this.rotation);
+
+                for (let i = 0; i < numSegments; i++) {
+                    const angle = i * anglePerSegment;
+                    
+                    this.ctx.beginPath();
+                    this.ctx.fillStyle = this.colors[i];
+                    this.ctx.moveTo(0, 0);
+                    this.ctx.arc(0, 0, radius, angle, angle + anglePerSegment);
+                    this.ctx.lineTo(0, 0);
+                    this.ctx.fill();
+                    
+                    this.ctx.save();
+                    this.ctx.rotate(angle + anglePerSegment / 2);
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillStyle = '#fff';
+                    this.ctx.font = 'bold 20px Arial';
+                    this.ctx.fillText(this.prizes[i], radius - 40, 10);
+                    this.ctx.restore();
+                }
+
+                this.ctx.beginPath();
+                this.ctx.fillStyle = '#fff';
+                this.ctx.arc(0, 0, 20, 0, Math.PI * 2);
+                this.ctx.fill();
+
+                this.ctx.restore();
+            }
+
+            spin(callback) {
+                if (this.isSpinning) return;
+                
+                this.isSpinning = true;
+                const spinDuration = 4000;
+                const startTime = Date.now();
+                const startRotation = this.rotation;
+                const totalRotation = Math.PI * 2 * 5 + (Math.random() * Math.PI * 2);
+
+                const animate = () => {
+                    const now = Date.now();
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / spinDuration, 1);
+                    
+                    const easeOut = 1 - Math.pow(1 - progress, 3);
+                    
+                    this.rotation = startRotation + (totalRotation * easeOut);
+                    this.draw();
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        this.isSpinning = false;
+                        const normalizedRotation = this.rotation % (Math.PI * 2);
+                        const segmentAngle = (Math.PI * 2) / this.prizes.length;
+                        const winningIndex = Math.floor((Math.PI * 2 - normalizedRotation) / segmentAngle) % this.prizes.length;
+                        callback(this.prizes[winningIndex]);
+                    }
+                };
+
+                animate();
+            }
+        }
+
+        const wheel = new LuckyWheel('wheelCanvas');
+
+        document.getElementById('spinWheelBtn').addEventListener('click', () => {
+            if (!gameState.canPlayWheel()) {
+                showRewardModal('🔒', 'Locked!', 'Come back tomorrow or watch an ad to unlock!');
+                return;
+            }
+
+            document.getElementById('spinWheelBtn').disabled = true;
+            
+            wheel.spin((prize) => {
+                gameState.addCoins(prize);
+                gameState.playedWheel();
+                updateGameLocks();
+                showRewardModal('🎰', 'You Won!', `Congratulations! You won ${prize} coins!`);
+            });
+            
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('medium');
+            }
+        });
+
+        document.getElementById('watchForSpinBtn').addEventListener('click', () => {
+            showRewardedPopup();
+        });
+
+        // ============================================
+        // MYSTERY BOX
+        // ============================================
+        document.getElementById('openBoxBtn').addEventListener('click', () => {
+            if (!gameState.canOpenBox()) {
+                showRewardModal('🔒', 'Locked!', 'Come back tomorrow or watch an ad to unlock!');
+                return;
+            }
+
+            showRewardedInterstitial();
+            
+            setTimeout(() => {
+                const reward = Math.floor(Math.random() * 200) + 50;
+                gameState.addCoins(reward);
+                gameState.openedBox();
+                updateGameLocks();
+                showRewardModal('🎁', 'Mystery Box Opened!', `You found ${reward} coins inside!`);
+            }, 100);
+        });
+
+        // ============================================
+        // REFERRAL SYSTEM
+        // ============================================
+        function generateReferralLink() {
+            const botUsername = 'CrashCommander_bot';
+            const referralCode = telegramUser.id;
+            return `https://t.me/${botUsername}?start=ref_${referralCode}`;
+        }
+
+        document.getElementById('referralLink').textContent = generateReferralLink();
+
+        document.getElementById('shareReferralBtn').addEventListener('click', () => {
+            const referralLink = generateReferralLink();
+            const shareText = `🚀 Join me on CrashCommander and earn real coins!\n\n💰 Watch ads & earn\n🎮 Play fun games\n👥 Invite friends for bonuses\n\nJoin now: ${referralLink}`;
+            
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent(shareText)}`;
+            
+            if (tg.openTelegramLink) {
+                tg.openTelegramLink(shareUrl);
+            } else {
+                window.open(shareUrl, '_blank');
+            }
+        });
+
+        document.getElementById('copyLinkBtn').addEventListener('click', () => {
+            const referralLink = generateReferralLink();
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(referralLink).then(() => {
+                    showRewardModal('📋', 'Link Copied!', 'Share it with your friends!');
+                });
+            } else {
+                const input = document.createElement('input');
+                input.value = referralLink;
+                document.body.appendChild(input);
+                input.select();
+                document.execCommand('copy');
+                document.body.removeChild(input);
+                showRewardModal('📋', 'Link Copied!', 'Share it with your friends!');
+            }
+        });
+
+        // ============================================
+        // LEADERBOARD
+        // ============================================
+        const mockLeaderboard = [
+            { username: 'CryptoKing', level: 15, earnings: 15420 },
+            { username: 'EarnMaster', level: 12, earnings: 12350 },
+            { username: 'CoinHunter', level: 10, earnings: 9870 },
+            { username: 'ProTrader', level: 9, earnings: 8450 },
+            { username: 'MoneyMaker', level: 8, earnings: 7230 },
+            { username: telegramUser.first_name, level: gameState.level, earnings: gameState.balance }
+        ];
+
+        function renderLeaderboard() {
+            const leaderboardList = document.getElementById('leaderboardList');
+            leaderboardList.innerHTML = '';
+            
+            const sorted = mockLeaderboard.sort((a, b) => b.earnings - a.earnings);
+            
+            sorted.forEach((user, index) => {
+                const rank = index + 1;
+                let rankClass = '';
+                if (rank === 1) rankClass = 'top-1';
+                else if (rank === 2) rankClass = 'top-2';
+                else if (rank === 3) rankClass = 'top-3';
+                
+                const item = document.createElement('div');
+                item.className = 'leaderboard-item';
+                item.innerHTML = `
+                    <div class="rank ${rankClass}">#${rank}</div>
+                    <div class="user-info">
+                        <div class="username">${user.username}</div>
+                        <div class="user-level">Level ${user.level}</div>
+                    </div>
+                    <div class="user-earnings">${user.earnings}</div>
+                `;
+                
+                leaderboardList.appendChild(item);
+            });
+        }
+
+        // ============================================
+        // MODAL CLOSE
+        // ============================================
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        function init() {
+            console.log('🚀 Initializing CrashCommander...');
+            
+            checkDailyStreak();
+            renderTasks();
+            renderLeaderboard();
+            renderWithdrawalHistory();
+            gameState.updateUI();
+            updateGameLocks();
+            
+            // Check SDK availability
+            checkSDKReady();
+            
+            // Check for referral parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const startParam = urlParams.get('tgWebAppStartParam');
+            
+            if (startParam && startParam.startsWith('ref_')) {
+                const hasClaimedReferralBonus = localStorage.getItem('hasClaimedReferralBonus');
+                
+                if (!hasClaimedReferralBonus) {
+                    gameState.addCoins(100);
+                    localStorage.setItem('hasClaimedReferralBonus', 'true');
+                    showRewardModal('🎁', 'Welcome Bonus!', 'You received 100 coins for joining through a referral link!');
+                }
+            }
+
+            console.log('✅ App initialized successfully');
+        }
+
+        // Start the app
+        init();
+
+        // Telegram MainButton
+        if (tg.MainButton) {
+            tg.MainButton.setText('💳 WITHDRAW EARNINGS');
+            tg.MainButton.onClick(() => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.nav-tab')[2].classList.add('active');
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById('withdraw').classList.add('active');
+            });
+            tg.MainButton.show();
+        }
+    </script>
+</body>
+</html>
